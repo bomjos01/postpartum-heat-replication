@@ -1,0 +1,17 @@
+# Python 3.12. DuckDB version from the original claims environment.
+duckdb==1.5.5
+numpy
+pandas>=2.2,<3
+scipy
+pyfixest
+pyarrow
+matplotlib
+openpyxl
+pyshp
+pyproj
+requests
+xarray
+netCDF4
+h5netcdf
+h5py
+cftime
