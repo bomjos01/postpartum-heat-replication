@@ -15,7 +15,7 @@ A delivery must have a single usable residential ZIP3 at discharge, a linked cli
 | Analysis | Unit and construction |
 | --- | --- |
 | Figure 1. Heat exposure | Historical Q95 is the ZIP3-specific 95th percentile of May–September daily maximum temperatures in 1988–2017. An extreme-heat day strictly exceeds Q95. Figure 1b maps ZIP3s with at least 11 deliveries. The monthly summary uses the full eligible cohort. |
-| Figure 2. Acute care | An ED event meets the encounter-setting or facility-revenue definition. A complication requires a qualifying diagnosis at an ED or inpatient encounter. Same-day duplicates collapse. An inpatient admission on the day after an ED event for the same acute outcome is treated as part of that episode. The six complication groups and code prefixes are in the [outcome codebook](../Aim1_Postpartum_Heat/scripts/outcome_codebook.py). |
+| Figure 2. Acute care | An ED event meets the encounter-setting or facility-revenue definition. A complication requires a qualifying diagnosis at an ED or inpatient encounter. Same-day duplicates collapse. An inpatient admission on the day after an ED event for the same acute outcome is treated as part of that episode. The six complication groups and code prefixes are in the [outcome codebook](../code/cohort/outcome_codebook.py). |
 | Figure 2. Exposure and timing | Daily ΔT is Tmax minus Q95, including negative values. Day 0 in the figure denotes the index temperature day in postpartum days 1–60. Future windows count any event in t+1 through t+3 or t+7, even when they extend to postpartum day 63 or 67. The delivery-level model uses mean ΔT and any event during days 1–60. Relative effects equal 100 times the absolute coefficient divided by the corresponding payer baseline. |
 | Figure 3. Attendance | One count per woman, calendar date and type of care, during May–September 2021–2024. A ZIP3/date/payer cell contains enrolled women and women with a visit in each category. The model uses visit-days per 1,000 enrolled woman-days and weights cells by enrollment. Days 0–3 and 0–7 sum current and lagged temperature coefficients. Attendance ED is identified from the visit setting, while the postpartum ED endpoint also uses facility revenue codes. |
 | Figure 4. Recorded diagnoses | Count each delivery once per diagnosis group during the inpatient delivery stay and separately in postpartum days 1–60. Hypertension combines chronic and pregnancy-related hypertension. Diabetes combines pregestational and gestational diabetes. The physical summary counts any of hypertension, diabetes, obesity, anemia or asthma. Mental groups use F32/F33, F41, and F10–F16/F18–F19 prefixes. Standardization uses the pooled age-by-discharge-year distribution. |
@@ -26,11 +26,11 @@ A delivery must have a single usable residential ZIP3 at discharge, a linked cli
 
 | Worksheet | One row represents | Source |
 | --- | --- | --- |
-| Patient | Person by recorded residence/observation interval | data/patient.csv • extract_claims.py, build_outcomes.py |
-| Enrollment | Person by benefit/coverage interval | data/enrollment.csv • build_outcomes.py |
-| Visit | Encounter | data/visit.csv • extract_claims.py, build_attendance_panel.py |
-| Diagnosis | Diagnosis line; study-used columns | data/diagnosis.csv • extract_claims.py, build_outcomes.py, build_covariates.py |
-| Procedure | Procedure line; study-used columns | data/procedure.csv • extract_claims.py, build_outcomes.py |
+| Patient | Person by recorded residence/observation interval | data/claims/patient.csv • extract_claims.py, build_outcomes.py |
+| Enrollment | Person by benefit/coverage interval | data/claims/enrollment.csv • build_outcomes.py |
+| Visit | Encounter | data/claims/visit.csv • extract_claims.py, build_attendance_panel.py |
+| Diagnosis | Diagnosis line; study-used columns | data/claims/diagnosis.csv • extract_claims.py, build_outcomes.py, build_covariates.py |
+| Procedure | Procedure line; study-used columns | data/claims/procedure.csv • extract_claims.py, build_outcomes.py |
 | Cohort eligibility | Delivery before final enrollment and payer exclusions | delivery_covariates • build_outcomes.py |
 | Delivery covariates | Continuously enrolled delivery in the intermediate primary cohort; apply warm-season and payer filters for the paper | analysis_covariates • build_covariates.py |
 | Outcome events | Delivery by day after discharge and event label; only positive events have rows | outcome_events • build_outcomes.py |
@@ -43,7 +43,7 @@ A delivery must have a single usable residential ZIP3 at discharge, a linked cli
 | Diagnosis counts | Period × diagnosis × ZIP3 × payer × discharge year × age group | physical_counts.csv / mental_counts_cache_only.csv • build_physical_counts.py, build_mental_counts.py |
 | Standardized diagnoses | Period × diagnosis group × payer | figure4_diagnosis_rates.csv • make_figure4.py |
 | Model terms | Selected calculated regressors and outcomes in memory; fields occur in different models | fit_individual_day.py, fit_individual_ed60_payer.py, fit_attendance.py, build_weighted_projections.py |
-| Postpartum effects | Outcome × horizon × exposure × cluster unit × contrast | ncc_results.csv • make_ncc_results.py |
+| Postpartum effects | Outcome × horizon × exposure × cluster unit × contrast | ncc_results.csv • summarize_postpartum_models.py |
 | Attendance effects | Care setting × model × cluster unit × contrast | attendance_results.csv / lag03_attendance_results.csv • fit_attendance.py, fit_attendance_lag03.py |
 | Figure 1 ZIP3 exposure | ZIP3 meeting the figure's disclosure threshold | map_b_source_data.csv • make_fig1_exposure_60day.py |
 | Figure 1 threshold map | ZIP3 in the threshold map | map_a_source_data.csv • make_fig1_exposure_60day.py |
@@ -56,12 +56,12 @@ A delivery must have a single usable residential ZIP3 at discharge, a linked cli
 | National birth factors | Year × month × payer × age group; public natality input | nvss_national_delivery_factors.csv • build_birth_targets.py |
 | Geographic targets | State × month × payer | targets.csv • build_birth_targets.py |
 | Age targets | Month × payer × maternal age group | age_targets.csv • build_birth_targets.py |
-| Climate model exposure | Year × pathway × climate model × payer | projection_national/exposure_by_model.csv • build_weighted_projections.py |
-| Exposure summary | Pathway × future year × payer | projection_national/exposure_summary.csv • build_weighted_projections.py |
-| Observed exposure | Payer group, including pooled all | projection_national/observed_exposure.csv • build_weighted_projections.py |
-| Annual projected care | Outcome × pathway × projection year × payer × projection rule | projection_national/acute_care.csv • build_weighted_projections.py |
-| Cumulative projected care | Outcome × pathway × Medicaid projection rule for 2026–2075 (Table 1) | projection_national/cumulative.csv • build_weighted_projections.py |
-| Projected map | ZIP3 × pathway × climate period | projection_national/zip3_map.csv • build_weighted_projections.py |
+| Climate model exposure | Year × pathway × climate model × payer | outputs/projections/exposure_by_model.csv • build_weighted_projections.py |
+| Exposure summary | Pathway × future year × payer | outputs/projections/exposure_summary.csv • build_weighted_projections.py |
+| Observed exposure | Payer group, including pooled all | outputs/projections/observed_exposure.csv • build_weighted_projections.py |
+| Annual projected care | Outcome × pathway × projection year × payer × projection rule | outputs/projections/acute_care.csv • build_weighted_projections.py |
+| Cumulative projected care | Outcome × pathway × Medicaid projection rule for 2026–2075 (Table 1) | outputs/projections/cumulative.csv • build_weighted_projections.py |
+| Projected map | ZIP3 × pathway × climate period | outputs/projections/zip3_map.csv • build_weighted_projections.py |
 | ED flags | ED encounter matched to a delivery and postpartum day | ed_visits • build_outcomes.py |
 | Acute diagnosis events | Delivery × day × setting × acute diagnosis grouping | acute_dx_events • build_outcomes.py |
 | Code map | Study outcome, group and diagnosis prefix | code_map • outcome_codebook.py, build_outcomes.py |
